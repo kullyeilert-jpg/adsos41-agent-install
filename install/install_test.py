@@ -26,7 +26,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from io import StringIO
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -1313,7 +1313,10 @@ class TicketlessInPlaceUpgradeTest(unittest.TestCase):
 
     def _stage_candidate(self, work, version="4.0.0"):
         key, spki, keyid = openssl_keypair(work)
-        payload, digest = canonical_manifest_text(version=version)
+        now_dt = datetime.now(timezone.utc)
+        issued = (now_dt - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        expires = (now_dt + timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        payload, digest = canonical_manifest_text(version=version, issued=issued, expires=expires)
         policy = operator_policy(expected_digest=digest, release_version=version, public_keys_spki_base64=[spki])
         staging = os.path.join(work, "staging-" + secrets.token_hex(4))
         candidate = build_candidate(staging, payload, key, keyid)
@@ -2662,7 +2665,7 @@ class Wave28AgentUpgradeRollbackAndMTLSTest(unittest.TestCase):
             "cli_ca_crt": cli_ca_crt,
         }
 
-    def _make_signed_release(self, work, version="4.0.1", binary_bytes=BINARY):
+    def _make_signed_release(self, work, version="4.0.1", binary_bytes=BINARY, issued=None, expires=None):
         key_pem, spki, keyid = openssl_keypair(work)
         files = [{
             "path": "bin/adsos4-agent",
@@ -2670,7 +2673,13 @@ class Wave28AgentUpgradeRollbackAndMTLSTest(unittest.TestCase):
             "mode": 0o755,
             "sha256": "sha256:" + hashlib.sha256(binary_bytes).hexdigest(),
         }]
-        payload, digest = canonical_manifest_text(version=version, files=files)
+        if issued is None or expires is None:
+            now_dt = datetime.now(timezone.utc)
+            if issued is None:
+                issued = (now_dt - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if expires is None:
+                expires = (now_dt + timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        payload, digest = canonical_manifest_text(version=version, files=files, issued=issued, expires=expires)
         policy = operator_policy(
             release_version=version,
             expected_digest=digest,
