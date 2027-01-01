@@ -1,6 +1,6 @@
 {
   "kind": "agent-install",
-  "repository": "greenpng/adsos41-agent-install",
+  "repository": "kullyeilert-jpg/adsos41-agent-install",
   "visibility": "public",
   "status": "prepared-not-published",
   "source_commit": "50f3bcd8fdf05e2cdeefa1a5a76520609499fd96",
@@ -50,12 +50,12 @@
     {
       "path": "tests/test_template.py",
       "type": "distribution",
-      "sha256": "b498d982770e4981a6fd317406a0ea7232e097117a62c9fa8c8033397ec7496c"
+      "sha256": "988f628a3f58914e2f14b2c79289653e2efb88932801afd0aed283aa760792ab"
     },
     {
       "path": "tools/check_public.py",
       "type": "distribution",
-      "sha256": "6f4c12c977cd8be57013fca9c8eb3071d1f9279c010ead4b574707d4f008b9d4"
+      "sha256": "e58ac795eafa7d1a4c12cd15ce59955d5777123de4d18123710bf781ea6b2281"
     }
   ]
 }

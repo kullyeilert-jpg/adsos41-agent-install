@@ -118,8 +118,8 @@ PRIVATE_SIBLING_BY_KIND = {
 }
 
 EXPECTED_REPO_BY_KIND = {
-    "agent-install": "greenpng/adsos41-agent-install",
-    "ad-sdk": "greenpng/adsos41-ad-sdk",
+    "agent-install": "kullyeilert-jpg/adsos41-agent-install",
+    "ad-sdk": "kullyeilert-jpg/adsos41-ad-sdk",
 }
 
 

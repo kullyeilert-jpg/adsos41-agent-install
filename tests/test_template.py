@@ -44,7 +44,7 @@ class InstallerEntryTests(unittest.TestCase):
     def test_installer_and_publication_entries_present(self):
         self.assertTrue(INSTALLER.is_file())
         pub = json.loads((ROOT / "publication.json").read_text())
-        self.assertEqual(pub["repository"], "greenpng/adsos41-agent-install")
+        self.assertEqual(pub["repository"], "kullyeilert-jpg/adsos41-agent-install")
         self.assertTrue(any(item["path"] == "install/adsos4_agent_install.py" for item in pub["files"]))
 
     def test_help_succeeds_without_host_commands(self):
