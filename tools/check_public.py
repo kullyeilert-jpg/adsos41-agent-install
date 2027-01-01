@@ -421,6 +421,50 @@ def check(root: Path, private_repo_override: Path | None = None) -> tuple[list[s
     af_errors, af_scanned = scan_antifraud_leakage(root, kind)
     errors.extend(af_errors)
 
+    # AdsOS 5.0 (R0-03): Verify v4/sdks/manifest.json entrypoints exist & inspect CMS .zip inner-file SHA-256 parity
+    zip_stale_items: list[str] = []
+    if kind == "ad-sdk":
+        sdk_manifest = root / "v4" / "sdks" / "manifest.json"
+        if sdk_manifest.is_file():
+            try:
+                sm_doc = json.loads(sdk_manifest.read_text(encoding="utf-8"))
+                for entry in sm_doc.get("sdks", []) if isinstance(sm_doc, dict) else []:
+                    if not isinstance(entry, dict):
+                        continue
+                    rel_entry = str(entry.get("entry") or entry.get("path") or "").strip()
+                    if rel_entry:
+                        cand = root / "v4" / "sdks" / rel_entry
+                        if not cand.exists() and not (root / rel_entry).exists():
+                            errors.append(f"v4/sdks/manifest.json missing entrypoint on disk: {rel_entry}")
+            except Exception as exc:
+                errors.append(f"v4/sdks/manifest.json parse error: {exc}")
+
+        import zipfile
+
+        plugins_dir = root / "v4" / "plugins"
+        if plugins_dir.is_dir():
+            for zp in sorted(plugins_dir.rglob("*.zip")):
+                pdir = zp.parent
+                try:
+                    with zipfile.ZipFile(zp, "r") as zf:
+                        for info in zf.infolist():
+                            if info.is_dir():
+                                continue
+                            parts = Path(info.filename).parts
+                            # Match relative file either directly under plugin dir or under single top folder
+                            candidates = [pdir / info.filename]
+                            if len(parts) > 1:
+                                candidates.append(pdir.joinpath(*parts[1:]))
+                            for cand in candidates:
+                                if cand.is_file():
+                                    if sha256_bytes(zf.read(info.filename)) != sha256_bytes(cand.read_bytes()):
+                                        zip_stale_items.append(
+                                            f"{zp.relative_to(root).as_posix()}:{info.filename}"
+                                        )
+                                    break
+                except Exception as exc:
+                    errors.append(f"corrupt CMS zip {zp.relative_to(root).as_posix()}: {exc}")
+
     meta = {
         "kind": kind,
         "root": str(root),
@@ -430,6 +474,7 @@ def check(root: Path, private_repo_override: Path | None = None) -> tuple[list[s
         "private_verified": private_verified,
         "af_leakage_scanned": af_scanned,
         "af_leakage_findings": len(af_errors),
+        "cms_zip_stale_files": zip_stale_items,
     }
     return errors, meta
 
@@ -463,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify AdsOS 4.1 public projection manifest, Git blobs, private source commits, zero-antifraud-leakage, and Runner guards.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="Path to public repository root")
     parser.add_argument("--private-repo", type=Path, default=None, help="Optional explicit path to private sibling source repository")
+    parser.add_argument("--strict-zip-parity", action="store_true", help="Fail closed if any CMS .zip inner file lags behind sibling source (AdsOS 5.0 Wave 3 R3-10)")
     parser.add_argument("--self-test", action="store_true", help="Run fail-closed self-test for the zero-antifraud-leakage gate")
     args = parser.parse_args(argv)
 
@@ -471,6 +517,10 @@ def main(argv: list[str] | None = None) -> int:
 
     root = args.root.resolve()
     errors, meta = check(root, args.private_repo)
+    stale_zips = meta.get("cms_zip_stale_files") or []
+    if args.strict_zip_parity and stale_zips:
+        for sz in stale_zips:
+            errors.append(f"stale CMS zip inner file vs source: {sz}")
     for error in errors:
         print("FAIL:", error)
     if not errors:
@@ -479,9 +529,10 @@ def main(argv: list[str] | None = None) -> int:
             if meta.get("private_repo")
             else "private_repo=standalone"
         )
+        zip_note = f" cms_zip_stale={len(stale_zips)}" if meta.get("kind") == "ad-sdk" else ""
         print(
             f"PASS: 4.1 public projection, zero-antifraud-leakage ({meta.get('af_leakage_scanned')} files / 0 findings), "
-            f"and hosted Runner guards (kind={meta.get('kind')} files={meta.get('total_files')} {priv_note}); install/display NOT TESTED"
+            f"and hosted Runner guards (kind={meta.get('kind')} files={meta.get('total_files')} {priv_note}{zip_note}); install/display NOT TESTED"
         )
     return 1 if errors else 0
 
