@@ -354,3 +354,23 @@ class Wave34RollbackUninstallAndNodeMTLSNegativeTests(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join(timeout=2)
+
+
+class SystemdSmokeHarnessOfflineTests(unittest.TestCase):
+    def test_systemd_smoke_script_structure_and_guards(self):
+        smoke_path = ROOT / "tests" / "systemd_smoke.py"
+        self.assertTrue(smoke_path.is_file())
+        sys.path.insert(0, str(ROOT / "tests"))
+        import ast
+        import systemd_smoke  # noqa: E402
+
+        dockerfile = systemd_smoke.build_dockerfile()
+        self.assertIn("FROM ubuntu:24.04", dockerfile)
+        self.assertNotIn("sudo ", dockerfile)
+        self.assertIn("systemd", dockerfile)
+        self.assertIn("openssl", dockerfile)
+        for subcmd in ('"enroll"', '"bootstrap"', '"install-service"', '"run"', '"status"', '"uninstall"'):
+            self.assertIn(subcmd, systemd_smoke.STUB_AGENT_C)
+        ast.parse(systemd_smoke.IN_CONTAINER_DRIVER)
+        pub = json.loads((ROOT / "publication.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(item["path"] == "tests/systemd_smoke.py" for item in pub["files"]))

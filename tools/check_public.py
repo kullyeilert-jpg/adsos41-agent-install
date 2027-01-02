@@ -262,7 +262,7 @@ def check(root: Path, private_repo_override: Path | None = None) -> tuple[list[s
         "runner-acceptance.md",
     }
     distribution |= (
-        {"tests/test_template.py"}
+        {"tests/test_template.py", "tests/systemd_smoke.py"}
         if kind == "agent-install"
         else {
             "LICENSE",

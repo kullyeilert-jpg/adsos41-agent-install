@@ -9,7 +9,7 @@
     {
       "path": ".github/workflows/checks.yml",
       "type": "distribution",
-      "sha256": "f77dffeb1f5596370b348e65cabde0d9de49087989046566c0b64fa419e5caa3"
+      "sha256": "e22b4188759a6a23d463836bbc2a0609ab38fa9f3a34e853a4a4bb521a3ee766"
     },
     {
       "path": ".gitignore",
@@ -24,7 +24,7 @@
     {
       "path": "README.md",
       "type": "distribution",
-      "sha256": "695311fc35c1add5606b43849964d8d587f2fa2d1b336ddc8fd376331fb1d882"
+      "sha256": "83e262115818d82c12b134c9aa533d09d48b7ec39d77ad92854827ee628565f9"
     },
     {
       "path": "install/adsos4_agent_install.py",
@@ -45,17 +45,22 @@
     {
       "path": "runner-acceptance.md",
       "type": "distribution",
-      "sha256": "5a83362c5ce8406196483d50e371b2c1df9e72cfed36daf5aec73a6b0c079681"
+      "sha256": "107d1177478b6dd6a47960a7daf86ba0e9fa1b47d2ce34c69dbcbe150b0a7087"
+    },
+    {
+      "path": "tests/systemd_smoke.py",
+      "type": "distribution",
+      "sha256": "4a1e11234f36f0144f2491db7cb7e262a1f6973c7c7961a656ea96ab88decb56"
     },
     {
       "path": "tests/test_template.py",
       "type": "distribution",
-      "sha256": "988f628a3f58914e2f14b2c79289653e2efb88932801afd0aed283aa760792ab"
+      "sha256": "ac8a1907c5e8613ec14bc346cb6dba9711e57ad99bcfafd6f7dd4bd7f8f2d83d"
     },
     {
       "path": "tools/check_public.py",
       "type": "distribution",
-      "sha256": "f88e6898efe9c25d8a1c531a80829e9cbe7b39e79e306826e4e319fdeb88dff0"
+      "sha256": "40a549b4715936d9f65ce840925048ac74b62a84446c2d7a5a6d5c80cada5245"
     }
   ]
 }
