@@ -3,8 +3,8 @@
   "repository": "kullyeilert-jpg/adsos41-agent-install",
   "visibility": "public",
   "status": "prepared-not-published",
-  "source_commit": "e9a3aef0f6b2a1359c8e5cd50cd6422574291396",
-  "v4_source_commit": "e9a3aef0f6b2a1359c8e5cd50cd6422574291396",
+  "source_commit": "02bb376dfa61b0b17be062735ea8be11ca98e121",
+  "v4_source_commit": "02bb376dfa61b0b17be062735ea8be11ca98e121",
   "files": [
     {
       "path": ".github/workflows/checks.yml",
@@ -32,7 +32,7 @@
       "source_path": "src/install/adsos4_agent_install.py",
       "sha256": "e30af58f9fc87f5593c2c55eb66d317de9e60aabf8f9b76c82cdd0ed7a2eab42",
       "git_blob": "bf57bc1033c5fed04ed0b3d042ebe1710d5aaf65",
-      "source_commit": "e9a3aef0f6b2a1359c8e5cd50cd6422574291396"
+      "source_commit": "02bb376dfa61b0b17be062735ea8be11ca98e121"
     },
     {
       "path": "install/install_test.py",
@@ -40,7 +40,7 @@
       "source_path": "src/install/install_test.py",
       "sha256": "1e044466b7e39bf79d85424733044fc453eda3a67c9127a1b7b3aee899101f35",
       "git_blob": "8fa090bfaa3c18936f5c4caff5d05480b0307ba5",
-      "source_commit": "e9a3aef0f6b2a1359c8e5cd50cd6422574291396"
+      "source_commit": "02bb376dfa61b0b17be062735ea8be11ca98e121"
     },
     {
       "path": "runner-acceptance.md",
